@@ -1,311 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d1d">
-  <title>Continue Your Journey</title>
-  <style>
-    * { box-sizing: border-box; }
-    :root { color-scheme: dark; }
-    body {
-      min-height: 100vh; margin: 0; padding: 26px;
-      display: grid; place-items: center; overflow: hidden;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #f7f8ff;
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(74, 116, 255, .32), transparent 34%),
-        radial-gradient(ellipse at 82% 22%, rgba(35, 220, 199, .20), transparent 32%),
-        radial-gradient(ellipse at 50% 100%, rgba(151, 91, 255, .26), transparent 42%),
-        linear-gradient(135deg, #080d1d 0%, #111b38 48%, #090e20 100%);
-    }
-    .scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-    .orb {
-      position: absolute; width: min(42vw, 520px); aspect-ratio: 1;
-      border-radius: 50%; filter: blur(75px); opacity: .26;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    .orb.one { left: -12%; top: -20%; background: #547bff; }
-    .orb.two { right: -12%; bottom: -24%; background: #19d8c5; animation-delay: -7s; }
-    .orb.three { width: 300px; right: 20%; top: 35%; background: #9c68ff; opacity: .16; animation-delay: -4s; }
-    .stars {
-      position: absolute; inset: 0; opacity: .55;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 22%, #fff 45%, transparent 60%),
-        radial-gradient(1px 1px at 28% 76%, #b9d5ff 45%, transparent 60%),
-        radial-gradient(2px 2px at 78% 18%, #fff 45%, transparent 60%),
-        radial-gradient(1px 1px at 88% 68%, #c9fff7 45%, transparent 60%),
-        radial-gradient(1.5px 1.5px at 62% 88%, #fff 45%, transparent 60%),
-        radial-gradient(1px 1px at 48% 12%, #fff 45%, transparent 60%);
-      background-size: 420px 360px;
-    }
-    .horizon {
-      position: absolute; left: -20%; right: -20%; bottom: -45%;
-      height: 70%; border-radius: 50%;
-      border: 1px solid rgba(166, 196, 255, .13);
-      box-shadow: 0 -20px 100px rgba(89, 130, 255, .10), inset 0 25px 80px rgba(55, 195, 210, .05);
-      transform: perspective(500px) rotateX(58deg);
-    }
-    .wrap { width: min(100%, 620px); position: relative; z-index: 1; }
-    .panel {
-      position: relative; text-align: center;
-      padding: clamp(34px, 7vw, 62px) clamp(22px, 7vw, 58px);
-      border-radius: 32px;
-      border: 1px solid rgba(220, 232, 255, .19);
-      background: linear-gradient(145deg, rgba(255,255,255,.115), rgba(255,255,255,.045));
-      box-shadow: 0 30px 100px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.14);
-      -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
-    }
-    .panel::before {
-      content: ""; position: absolute; inset: 1px; border-radius: 31px;
-      background: linear-gradient(135deg, rgba(255,255,255,.09), transparent 35%, transparent 70%, rgba(105,235,224,.06));
-      pointer-events: none;
-    }
-    .mark {
-      width: 82px; height: 82px; margin: 0 auto 26px; position: relative;
-      display: grid; place-items: center; border-radius: 26px;
-      background: linear-gradient(145deg, #8ceee2, #7898ff 58%, #b28aff);
-      box-shadow: 0 12px 42px rgba(108, 144, 255, .36), inset 0 1px 1px rgba(255,255,255,.65);
-    }
-    .mark::after {
-      content: ""; position: absolute; inset: -7px; border-radius: 32px;
-      border: 1px solid rgba(180, 213, 255, .22);
-    }
-    .mark svg { width: 37px; height: 37px; stroke: #10182d; }
-    .tag {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 8px 13px; border: 1px solid rgba(198, 220, 255, .17);
-      border-radius: 99px; background: rgba(255,255,255,.055);
-      color: #c5d5ff; font-size: .7rem; font-weight: 800;
-      letter-spacing: .18em; text-transform: uppercase;
-    }
-    .tag i { width: 6px; height: 6px; border-radius: 50%; background: #75f0d9; box-shadow: 0 0 12px #75f0d9; }
-    h1 {
-      margin: 22px 0 12px; font-size: clamp(2.25rem, 7vw, 3.7rem);
-      line-height: 1.05; letter-spacing: -.055em; font-weight: 800;
-      background: linear-gradient(100deg, #fff 10%, #cbdcff 52%, #a9f5e8 95%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .desc {
-      max-width: 400px; margin: 0 auto 34px; color: #bac6df;
-      font-size: 1rem; line-height: 1.75;
-    }
-    .continue {
-      position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      width: 100%; min-height: 70px; padding: 18px 22px;
-      border-radius: 19px; text-decoration: none; color: #10172b;
-      font-size: .98rem; font-weight: 900; letter-spacing: .075em;
-      background: linear-gradient(105deg, #a4f4e7 0%, #a9c5ff 52%, #d0b0ff 100%);
-      box-shadow: 0 14px 38px rgba(120, 160, 255, .28), inset 0 1px 0 rgba(255,255,255,.85);
-      transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
-      animation: breathe 3s ease-in-out infinite;
-    }
-    .continue::before {
-      content: ""; position: absolute; z-index: -1; top: -80%; left: -35%;
-      width: 25%; height: 260%; transform: rotate(25deg);
-      background: rgba(255,255,255,.55); filter: blur(9px);
-      animation: shine 4.5s ease-in-out infinite;
-    }
-    .continue:hover {
-      transform: translateY(-4px) scale(1.012); filter: brightness(1.07);
-      box-shadow: 0 20px 48px rgba(120, 160, 255, .42);
-      animation: none;
-    }
-    .continue:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-    .continue svg { width: 22px; height: 22px; transition: transform .2s ease; }
-    .continue:hover svg { transform: translateX(5px); }
-    .captcha-box {
-      width: min(100%, 360px); min-height: 82px; margin: 0 auto;
-      padding: 16px 18px; display: flex; align-items: center; gap: 15px;
-      text-align: left; border: 1px solid rgba(220,232,255,.22);
-      border-radius: 12px; background: rgba(255,255,255,.075);
-      box-shadow: 0 8px 26px rgba(0,0,0,.16); cursor: pointer;
-      transition: border-color .2s ease, background .2s ease, transform .2s ease;
-      color: #f7f8ff; font: inherit;
-    }
-    .captcha-box:hover { border-color: rgba(164,244,231,.65); background: rgba(255,255,255,.11); }
-    .captcha-box:focus-visible { outline: 3px solid #a4f4e7; outline-offset: 4px; }
-    .captcha-square {
-      width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center;
-      border: 2px solid #aebbd1; border-radius: 4px; background: rgba(8,13,29,.45);
-    }
-    .captcha-square svg,
-    .captcha-square .captcha-spinner { grid-area: 1 / 1; place-self: center; }
-    .captcha-square svg { width: 19px; height: 19px; opacity: 0; transform: scale(.6); transition: .2s ease; }
-    .captcha-square .captcha-spinner {
-      width: 19px; height: 19px; border: 2px solid rgba(174,187,209,.28);
-      border-top-color: #a4f4e7; border-radius: 50%; opacity: 0;
-      animation: spin .7s linear infinite;
-    }
-    .captcha-box.checking .captcha-square .captcha-spinner { opacity: 1; }
-    .captcha-box.checking .captcha-square svg { display: none; }
-    .captcha-box.checked .captcha-square { border-color: #75f0d9; background: #75f0d9; }
-    .captcha-box.checked .captcha-square svg { opacity: 1; transform: scale(1); stroke: #10182d; }
-    .captcha-label { font-size: 1rem; font-weight: 600; }
-    .captcha-brand { margin-left: auto; display: grid; justify-items: center; gap: 4px; color: #bac6df; }
-    .captcha-brand svg { width: 27px; height: 27px; }
-    .captcha-brand small { font-size: .58rem; letter-spacing: .04em; }
-    .captcha-status { min-height: 24px; margin: 16px 0 0; color: #a9f1e4; font-size: .86rem; }
-    .captcha-status .mini-spin { display: none; }
-    .destination-options {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px; margin-top: 18px;
-    }
-    .destination-options[hidden] { display: none; }
-    .destination-option {
-      min-height: 104px; padding: 19px 14px; border: 1px solid rgba(220,232,255,.2);
-      border-radius: 18px; color: #f7f8ff; cursor: pointer; font: inherit;
-      font-weight: 800; letter-spacing: .02em;
-      background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.055));
-      transition: transform .2s ease, border-color .2s ease, background .2s ease;
-    }
-    .destination-option:hover {
-      transform: translateY(-3px); border-color: rgba(164,244,231,.7);
-      background: linear-gradient(145deg, rgba(164,244,231,.18), rgba(169,197,255,.1));
-    }
-    .destination-option:focus-visible { outline: 3px solid #a4f4e7; outline-offset: 4px; }
-    .destination-option span { display: block; margin-top: 8px; color: #bac6df; font-size: .78rem; font-weight: 500; }
-    @media (max-width: 420px) {
-      .destination-options { grid-template-columns: 1fr; }
-      .destination-option { min-height: 76px; }
-    }
-    .transition-screen {
-      position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
-      padding: 24px; opacity: 0; visibility: hidden;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(104,150,255,.34), transparent 34%),
-        linear-gradient(135deg, #080d1d, #17264b 55%, #090e20);
-      transition: opacity .55s ease, visibility .55s ease;
-    }
-    .transition-screen.active { opacity: 1; visibility: visible; }
-    .transition-content { text-align: center; transform: translateY(18px) scale(.96); transition: transform .65s cubic-bezier(.2,.8,.2,1); }
-    .transition-screen.active .transition-content { transform: translateY(0) scale(1); }
-    .loader {
-      width: 76px; height: 76px; margin: 0 auto 25px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,.15); border-top-color: #a4f4e7;
-      border-right-color: #a9c5ff; animation: spin .8s linear infinite;
-      box-shadow: 0 0 35px rgba(135,175,255,.24);
-    }
-    .transition-content h2 { margin: 0 0 10px; font-size: clamp(1.8rem, 6vw, 2.7rem); letter-spacing: -.04em; }
-    .transition-content p { color: #bac6df; margin: 0; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes drift { to { transform: translate(9vw, 8vh) scale(1.12); } }
-    @keyframes breathe {
-      0%,100% { box-shadow: 0 14px 38px rgba(120,160,255,.24), inset 0 1px 0 rgba(255,255,255,.85); }
-      50% { box-shadow: 0 17px 48px rgba(120,160,255,.42), inset 0 1px 0 rgba(255,255,255,.9); }
-    }
-    @keyframes shine {
-      0%, 18% { left: -35%; opacity: 0; }
-      35% { opacity: .8; }
-      58%, 100% { left: 130%; opacity: 0; }
-    }
-    @media (max-width: 480px) {
-      body { padding: 17px; }
-      .panel { border-radius: 26px; }
-      .continue { font-size: .86rem; min-height: 64px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Practical business guides for entrepreneurs, small businesses and people building an online business.">
+<title>Ecoree — Practical Business Ideas & Guides</title>
+<style>
+:root{--ink:#17233b;--muted:#64718a;--blue:#2563eb;--blue2:#1746b2;--pale:#f3f7ff;--line:#e5eaf2;--white:#fff;--shadow:0 18px 50px rgba(23,35,59,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;background:#fff}a{color:inherit;text-decoration:none}.container{width:min(1160px,calc(100% - 40px));margin:auto}.topbar{background:#12213d;color:#dbe7ff;font-size:13px;padding:8px 0}.topbar .container{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.topbar a{color:#fff;text-decoration:underline;text-underline-offset:3px}.header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:25px;letter-spacing:-1px}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#72b7ff);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 8px 20px #2563eb35}.navlinks{display:flex;align-items:center;gap:27px;color:#45536d;font-size:14px;font-weight:650}.navlinks a:hover{color:var(--blue)}.navcta{background:var(--blue);color:white!important;padding:11px 17px;border-radius:9px}.menu{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:20px}.hero{background:radial-gradient(circle at 82% 25%,#dceaff 0,transparent 31%),linear-gradient(120deg,#f5f8ff,#fff 62%);padding:92px 0 84px;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:55px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.eyebrow:before{content:"";width:24px;height:2px;background:var(--blue)}h1{font-size:clamp(42px,5.6vw,68px);line-height:1.06;letter-spacing:-3px;margin:19px 0 22px;max-width:690px}.hero p{font-size:18px;color:var(--muted);max-width:580px;margin:0 0 30px}.actions{display:flex;gap:13px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 21px;border-radius:9px;font-weight:750;font-size:14px;transition:.2s}.btn.primary{background:var(--blue);color:#fff;box-shadow:0 10px 24px #2563eb30}.btn.primary:hover{background:var(--blue2);transform:translateY(-2px)}.btn.secondary{border:1px solid #cfd8e8;background:#fff;color:var(--ink)}.hero-art{min-height:350px;position:relative;display:grid;place-items:center}.art-card{width:min(100%,420px);background:#fff;border:1px solid #e6ebf5;border-radius:22px;padding:25px;box-shadow:var(--shadow);transform:rotate(2deg)}.art-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.art-head strong{font-size:14px}.pill{font-size:11px;background:#eaf2ff;color:var(--blue);padding:6px 10px;border-radius:99px;font-weight:800}.chart{height:145px;border-radius:14px;background:linear-gradient(180deg,#f2f7ff,#fff);position:relative;overflow:hidden;padding:18px}.chart svg{width:100%;height:100%}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}.stat{background:#f7f9fd;padding:12px;border-radius:10px}.stat b{display:block;font-size:19px}.stat small{color:var(--muted);font-size:10px}.float-note{position:absolute;right:-2px;bottom:12px;background:#fff;padding:15px 18px;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);font-size:13px;font-weight:750}.float-note span{color:#16a36a}.trust{padding:23px 0;border-bottom:1px solid var(--line)}.trust .container{display:flex;justify-content:center;gap:50px;flex-wrap:wrap;color:#66738b;font-size:13px;font-weight:700}.section{padding:82px 0}.section.soft{background:#f8faff}.section-head{text-align:center;max-width:690px;margin:0 auto 42px}.section-head .eyebrow{justify-content:center}.section-head h2{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;line-height:1.15;margin:14px 0}.section-head p{color:var(--muted);margin:0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.topic{padding:26px;border:1px solid var(--line);border-radius:15px;background:#fff;transition:.2s}.topic:hover,.article:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.topic-icon{width:48px;height:48px;border-radius:13px;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;font-size:23px;margin-bottom:18px}.topic h3{font-size:18px;margin:0 0 8px}.topic p{font-size:14px;color:var(--muted);margin:0}.article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.article{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;transition:.2s}.article-visual{height:155px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,#e5efff,#f5f8ff)}.article:nth-child(2) .article-visual{background:linear-gradient(135deg,#e2f8f1,#f4fffb)}.article:nth-child(3) .article-visual{background:linear-gradient(135deg,#fff0df,#fffaf3)}.article-body{padding:22px}.category{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase}.article h3{font-size:19px;line-height:1.3;margin:9px 0}.article p{font-size:14px;color:var(--muted);margin:0 0 15px}.read{font-size:13px;color:var(--blue);font-weight:800}.guide{max-width:850px;margin:auto}.guide article{padding:27px 0;border-bottom:1px solid var(--line);scroll-margin-top:105px}.guide h3{font-size:25px;letter-spacing:-.6px;margin:0 0 12px}.guide p,.guide li{color:#58667f}.guide h4{margin:19px 0 5px}.guide ul{padding-left:22px}.callout{background:#edf4ff;border-left:4px solid var(--blue);padding:17px 20px;border-radius:0 10px 10px 0;color:#31415e;margin:20px 0}.about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;align-items:center}.about-box{background:linear-gradient(145deg,#15305c,#2563eb);color:#fff;padding:38px;border-radius:20px;min-height:270px;display:flex;flex-direction:column;justify-content:space-between}.about-box strong{font-size:30px;line-height:1.2}.about-box span{color:#d5e4ff;font-size:13px}.about-copy h2{font-size:36px;letter-spacing:-1.2px;line-height:1.15;margin:12px 0}.about-copy p{color:var(--muted)}.contact{background:#f5f8ff}.contact-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.contact h2{font-size:32px;letter-spacing:-1px;margin:0 0 7px}.contact p{color:var(--muted);margin:0}.footer{background:#12213d;color:#d7e1f3;padding:55px 0 22px}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}.footer .brand{color:#fff}.footer p{color:#aebbd1;font-size:14px;max-width:390px}.footer h4{color:#fff;margin:5px 0 15px}.footer a{display:block;color:#b9c7dc;font-size:14px;margin:9px 0}.footer a:hover{color:#fff}.copyright{border-top:1px solid #31415c;margin-top:38px;padding-top:18px;color:#aebbd1;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.websites-section{padding:28px 0 42px;background:linear-gradient(180deg,#f7faff,#fff)}.websites-heading{text-align:center;max-width:720px;margin:0 auto 22px}.websites-heading .eyebrow{justify-content:center}.websites-heading h2{font-size:clamp(29px,4vw,42px);letter-spacing:-1.4px;line-height:1.12;margin:12px 0}.websites-heading p{color:var(--muted);margin:0}.website-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.website-card{--glow:#3b82f6;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:245px;padding:28px;border-radius:22px;background:linear-gradient(145deg,#fff,#f4f8ff);border:1px solid transparent;box-shadow:0 12px 35px rgba(31,75,150,.09);transition:transform .25s ease,box-shadow .25s ease}.website-card:before{content:"";position:absolute;inset:-2px;border-radius:24px;padding:2px;background:linear-gradient(135deg,var(--glow),#a5c8ff,#fff,var(--glow));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:-1}.website-card:after{content:"";position:absolute;inset:8px;border-radius:18px;box-shadow:0 0 24px color-mix(in srgb,var(--glow) 24%,transparent);z-index:-2;opacity:.8}.website-card{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.website-card:hover{transform:translateY(-8px) scale(1.012);box-shadow:0 24px 58px rgba(31,75,150,.22);filter:saturate(1.08)}.website-card:focus-visible{outline:4px solid #2563eb;outline-offset:6px;box-shadow:0 0 0 8px rgba(37,99,235,.13),0 24px 58px rgba(31,75,150,.2)}.website-card:active{transform:scale(.985);box-shadow:0 8px 22px rgba(31,75,150,.16)}.website-card.trader{--glow:#10a879;background:linear-gradient(145deg,#fff,#f1fcf8)}.website-card-top{display:flex;align-items:center;justify-content:space-between;gap:16px}.website-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:#e8f1ff;color:#1f63d5;font-size:28px;font-weight:900}.trader .website-icon{background:#e1f8ef;color:#07845d}.website-tag{font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#2865c6;background:#eaf2ff;padding:7px 11px;border-radius:99px}.trader .website-tag{color:#087c59;background:#e2f8ef}.website-card h3{font-size:clamp(24px,3vw,32px);letter-spacing:-1px;margin:22px 0 7px}.website-card p{color:var(--muted);margin:0;max-width:440px}.website-visit{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:25px;padding:12px 17px;border-radius:12px;background:#e8f1ff;color:#205ec3;font-weight:850;font-size:14px;box-shadow:inset 0 0 0 1px rgba(37,99,235,.12);transition:background .2s,box-shadow .2s,transform .2s}.trader .website-visit{background:#e1f8ef;box-shadow:inset 0 0 0 1px rgba(16,168,121,.14)}.trader .website-visit{color:#087c59}.website-visit span{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:rgba(37,99,235,.12);transition:transform .2s}.trader .website-visit span{background:rgba(16,168,121,.14)}.website-card:hover .website-visit{background:#dceaff;box-shadow:0 7px 18px rgba(37,99,235,.14)}.website-card.trader:hover .website-visit{background:#d5f5e8;box-shadow:0 7px 18px rgba(16,168,121,.14)}.website-card:hover .website-visit span{transform:translateX(5px)}@media(prefers-reduced-motion:reduce){.website-card,.website-visit,.website-visit span{transition:none}}
+.policy{font-size:13px;color:#b9c7dc}.policy a{display:inline;text-decoration:underline}
+@media(max-width:850px){.hero-grid,.about-grid{grid-template-columns:1fr}.hero-art{min-height:300px}.grid3,.article-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1fr 1fr}.navlinks{gap:15px}}
+@media(max-width:620px){.website-grid{grid-template-columns:1fr;gap:20px}.website-card{min-height:235px;padding:25px}.container{width:min(100% - 30px,1160px)}.topbar .container{justify-content:center;text-align:center}.nav{height:68px}.menu{display:block}.navlinks{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;flex-direction:column;align-items:stretch}.navlinks.open{display:flex}.navlinks a{padding:8px 0}.navlinks .navcta{text-align:center}.hero{padding:65px 0 55px}.hero-grid{gap:22px}h1{letter-spacing:-2px}.hero-art{min-height:265px}.art-card{padding:18px}.float-note{right:0;bottom:-4px}.trust .container{gap:14px 24px}.section{padding:62px 0}.grid3,.article-grid{grid-template-columns:1fr}.about-grid{gap:25px}.about-box{min-height:220px}.contact-inner{align-items:flex-start;flex-direction:column}.footer-grid{grid-template-columns:1fr;gap:25px}.copyright{flex-direction:column}}
+
+/* Richer, vibrant Ecoree color theme */
+:root{--ink:#172044;--muted:#586783;--blue:#5b4bdb;--blue2:#4334b8;--pale:#f3f1ff;--line:#e5e2f5;--shadow:0 20px 55px rgba(63,52,150,.13)}
+body{background:#fff;color:var(--ink)}
+.topbar{background:linear-gradient(90deg,#27205f,#4535a5,#174f87);color:#f2efff}
+.header{background:rgba(255,255,255,.91);border-bottom-color:#e7e3fa}
+.brandmark{background:linear-gradient(135deg,#6555e8,#18b7b0 55%,#ff9b70);box-shadow:0 8px 24px #6555e83d}
+.navlinks a:hover{color:#6555e8}.navcta,.btn.primary{background:linear-gradient(110deg,#5b4bdb,#287fd1);box-shadow:0 10px 25px #5142ce35}
+.hero{background:radial-gradient(circle at 83% 22%,#ffd9ed 0,transparent 28%),radial-gradient(circle at 8% 90%,#d7f7ef 0,transparent 30%),linear-gradient(120deg,#f0efff,#fff 52%,#edf8ff);}
+.eyebrow{color:#6252d8}.eyebrow:before{background:linear-gradient(90deg,#6252d8,#16b7a4)}
+.pill{background:#eeeaff;color:#5b4bdb}.chart{background:linear-gradient(145deg,#eeeaff,#e8f8ff 55%,#fff)}
+.stat:nth-child(1){background:#eeeaff}.stat:nth-child(2){background:#e5f8f3}.stat:nth-child(3){background:#fff0e8}
+.trust{background:linear-gradient(90deg,#fff,#f7f4ff,#f1fbff)}
+.section.soft{background:linear-gradient(135deg,#f5f2ff,#f0fbff 55%,#f3fff9)}
+.topic{background:linear-gradient(145deg,#fff,#fbfaff);border-color:#e9e4fb}.topic:nth-child(3n+1) .topic-icon{background:#eeeaff;color:#5b4bdb}.topic:nth-child(3n+2) .topic-icon{background:#e2f8f2;color:#078b75}.topic:nth-child(3n) .topic-icon{background:#fff0e6;color:#d66b35}
+.article{border-color:#e8e4f5;box-shadow:0 8px 24px rgba(50,48,110,.045)}.article-visual{background:linear-gradient(135deg,#e8e5ff,#e5f6ff)}.article:nth-child(2) .article-visual{background:linear-gradient(135deg,#d9f7ed,#e7f0ff)}.article:nth-child(3) .article-visual{background:linear-gradient(135deg,#ffe7d9,#fff4cf)}.category,.read{color:#5b4bdb}
+.callout{background:linear-gradient(100deg,#f0edff,#e8f8ff);border-left-color:#6655df;color:#30345f}
+.about-box{background:linear-gradient(145deg,#30246f,#5b4bdb 55%,#168d9a);box-shadow:0 20px 45px rgba(72,58,173,.2)}
+.contact{background:linear-gradient(110deg,#f0edff,#eaf8ff,#effcf7)}
+.footer{background:linear-gradient(115deg,#17143f,#292267 55%,#123e61)}
+.websites-section{background:radial-gradient(circle at 12% 25%,#eeeaff 0,transparent 35%),radial-gradient(circle at 88% 80%,#e2f8f3 0,transparent 34%),linear-gradient(180deg,#faf9ff,#fff)}
+.websites-heading .eyebrow{color:#6252d8}.website-card{--glow:#7259f2;background:linear-gradient(145deg,#fff 5%,#f0edff 60%,#eaf7ff);box-shadow:0 15px 38px rgba(89,70,190,.15)}
+.website-card:before{background:linear-gradient(125deg,#6d55ee,#32b9cf,#ff9a83,#b36bfa,#6d55ee)}
+.website-card:after{box-shadow:0 0 30px color-mix(in srgb,var(--glow) 34%,transparent)}
+.website-card.trader{--glow:#10b98b;background:linear-gradient(145deg,#fff 5%,#e6fbf3 58%,#eaf5ff)}
+.website-icon{background:linear-gradient(135deg,#e6e0ff,#dff2ff);color:#5845cb;box-shadow:inset 0 0 0 1px #cfc5ff}
+.trader .website-icon{background:linear-gradient(135deg,#d7f8eb,#dff4ff);color:#078b68;box-shadow:inset 0 0 0 1px #b9eddb}
+.website-tag{color:#5945ce;background:#eae5ff}.trader .website-tag{color:#087d60;background:#d9f7eb}
+.website-visit{background:linear-gradient(100deg,#5b4bdb,#327bcf);color:#fff;box-shadow:0 9px 20px #5b4bdb35}.trader .website-visit{background:linear-gradient(100deg,#079b76,#19a9b5);color:#fff;box-shadow:0 9px 20px #0caa8830}.website-visit span,.trader .website-visit span{background:rgba(255,255,255,.2)}
+.website-card:hover .website-visit,.website-card.trader:hover .website-visit{background:linear-gradient(100deg,#302080,#2467b4);color:#fff}
+.website-card.trader:hover .website-visit{background:linear-gradient(100deg,#06785d,#087d9a)}
+
+
+/* Colorful top header treatment */
+.topbar{background:linear-gradient(100deg,#34206f 0%,#5742c7 42%,#087f91 100%);color:#f5f3ff}
+.header{background:linear-gradient(105deg,rgba(49,31,111,.97),rgba(83,63,190,.97) 52%,rgba(9,126,143,.97));border-bottom:1px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(42,31,112,.18)}
+.header .brand{color:#fff}
+.header .brandmark{background:linear-gradient(135deg,#ffb86b,#ff6f91 48%,#55d6c2);box-shadow:0 7px 22px rgba(0,0,0,.2)}
+.header .navlinks{color:#f4f2ff}
+.header .navlinks a{color:#f4f2ff}
+.header .navlinks a:hover{color:#ffe2a8}
+.header .navlinks .navcta{background:linear-gradient(110deg,#ff9a68,#f05c91);color:#fff!important;box-shadow:0 8px 22px rgba(15,10,55,.22)}
+.header .menu{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+@media(max-width:620px){.header .navlinks{background:linear-gradient(145deg,#34206f,#5742c7 58%,#087f91);border-bottom-color:rgba(255,255,255,.2)}.header .navlinks a{color:#fff}.header .navlinks .navcta{text-align:center}}
+
+
+/* Rich aurora background behind the website cards; sticky header stays readable */
+body{
+  background:
+    radial-gradient(ellipse at 12% 15%,rgba(255,125,190,.34) 0,transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(41,220,207,.34) 0,transparent 32%),
+    radial-gradient(ellipse at 52% 75%,rgba(129,105,255,.42) 0,transparent 42%),
+    linear-gradient(118deg,#21164f 0%,#4933a2 36%,#3859b8 68%,#087f91 100%) top left/100% 760px no-repeat,
+    #fff;
+}
+.header{
+  background:linear-gradient(105deg,#291b66 0%,#5140b4 52%,#087b8e 100%);
+  border-bottom:1px solid rgba(255,255,255,.24);
+  box-shadow:0 9px 30px rgba(22,16,76,.25);
+  backdrop-filter:blur(16px);
+}
+.header .brand{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.header .brandmark{color:#fff}
+.header .navlinks,.header .navlinks a{color:#fff}
+.header .navlinks a:hover{color:#ffe2a8}
+.header .navlinks .navcta{color:#fff!important}
+.header .menu{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+.websites-section{background:transparent;padding-top:38px;padding-bottom:48px}
+.websites-heading .eyebrow{color:#f0eaff}
+.websites-heading .eyebrow:before{background:linear-gradient(90deg,#ffb4d6,#8ef4e7)}
+.websites-heading h2{color:#fff;text-shadow:0 3px 18px rgba(15,10,65,.22)}
+.websites-heading p{color:#f0edff}
+@media(max-width:620px){
+  .header .navlinks{background:linear-gradient(145deg,#291b66,#5140b4 58%,#087b8e);border-bottom-color:rgba(255,255,255,.22)}
+  .header .navlinks a{color:#fff}
+}
+</style>
 </head>
 <body>
-  <div class="scene" aria-hidden="true">
-    <div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
-    <div class="stars"></div><div class="horizon"></div>
-  </div>
-  <main class="wrap">
-    <section class="panel">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 3h7v7M10 14 21 3"/>
-          <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>
-        </svg>
-      </div>
-      <div class="tag"><i></i> Your next destination</div>
-      <h1>Ready to continue?</h1>
-      <p class="desc">A new experience is just one click away. Tap below and let the journey begin.</p>
-      <button class="captcha-box" id="captchaButton" type="button" aria-label="I'm not a robot — continue">
-        <span class="captcha-square" aria-hidden="true">
-          <span class="captcha-spinner" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
-        </span>
-        <span class="captcha-label">I'm not a robot</span>
-        <span class="captcha-brand" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 28 25H4L16 3Z" stroke="currentColor" stroke-width="2"/><path d="M16 11v7m0 3v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <small>QUICK CHECK</small>
-        </span>
-      </button>
-      <p class="captcha-status" id="captchaStatus" aria-live="polite"></p>
-      <div class="destination-options" id="destinationOptions" hidden>
-        <button class="destination-option" type="button" data-destination="https://live-ecoree.pantheonsite.io/">
-          Ecoree
-          <span>Open the Ecoree website</span>
-        </button>
-        <button class="destination-option" type="button" data-destination="https://syed-global-trader.odoo.com/">
-          Syed Global Trader
-          <span>Open the Syed Global Trader website</span>
-        </button>
-      </div>
-    </section>
-  </main>
-  <div class="transition-screen" id="transitionScreen" aria-hidden="true">
-    <div class="transition-content">
-      <div class="loader" aria-hidden="true"></div>
-      <h2>Taking you there...</h2>
-      <p>Preparing your experience</p>
-    </div>
-  </div>
-  <script>
-    const captchaButton = document.getElementById("captchaButton");
-    const captchaStatus = document.getElementById("captchaStatus");
-    const transitionScreen = document.getElementById("transitionScreen");
-    const destinationOptions = document.getElementById("destinationOptions");
-    let checking = false;
-    let transitioning = false;
 
-    captchaButton.addEventListener("click", function () {
-      if (checking || transitioning) return;
-      checking = true;
-      captchaButton.disabled = true;
-      captchaButton.classList.add("checking");
-      captchaButton.style.cursor = "default";
-      let seconds = 3;
-      captchaStatus.textContent = "Checking... " + seconds;
-      const countdown = window.setInterval(function () {
-        seconds -= 1;
-        if (seconds > 0) {
-          captchaStatus.textContent = "Checking... " + seconds;
-          return;
-        }
-        window.clearInterval(countdown);
-        captchaButton.classList.remove("checking");
-        captchaButton.classList.add("checked");
-        captchaStatus.textContent = "Ready to continue.";
-        destinationOptions.hidden = false;
-        destinationOptions.querySelector("button").focus();
-      }, 1000);
-    });
+<header class="header"><div class="container nav"><a class="brand" href="#home"><span class="brandmark">E</span> ecoree</a><button class="menu" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#topics">Topics</a><a href="#articles">Guides</a><a href="#about">About</a><a href="#contact" class="navcta">Get in touch</a></nav></div></header>
+<section class="websites-section" id="our-websites"><div class="container"><div class="websites-heading"><span class="eyebrow">Explore our websites</span><h2>Choose where you want to go</h2><p>Visit either of our websites using the featured links below.</p></div><div class="website-grid"><a class="website-card" href="https://live-ecoree.pantheonsite.io/" aria-label="Visit Ecoree website"><div><div class="website-card-top"><span class="website-icon">E</span><span class="website-tag">Ecoree website</span></div><h3>Ecoree</h3><p>Explore the Ecoree website and discover more about our online presence.</p></div><span class="website-visit">Open Ecoree website <span>→</span></span></a><a class="website-card trader" href="https://syed-global-trader.odoo.com/" aria-label="Visit Syed Global Trader website"><div><div class="website-card-top"><span class="website-icon">↗</span><span class="website-tag">Business website</span></div><h3>Syed Global Trader</h3><p>Visit Syed Global Trader and explore its business website.</p></div><span class="website-visit">Open business website <span>→</span></span></a></div></div></section>
 
-    destinationOptions.addEventListener("click", function (event) {
-      const option = event.target.closest("[data-destination]");
-      if (!option || transitioning) return;
-      transitioning = true;
-      const destination = option.dataset.destination;
-      transitionScreen.classList.add("active");
-      transitionScreen.setAttribute("aria-hidden", "false");
-      window.setTimeout(function () {
-        window.location.href = destination;
-      }, 1100);
-    });
+<main>
+<section class="hero" id="home"><div class="container hero-grid"><div><span class="eyebrow">Business made clearer</span><h1>Ideas to build a business that lasts.</h1><p>Practical, beginner-friendly guides on starting a business, reaching customers, selling online and managing money with confidence.</p><div class="actions"><a class="btn primary" href="#articles">Explore business guides&nbsp; →</a><a class="btn secondary" href="#about">Discover Ecoree</a></div></div><div class="hero-art"><div class="art-card"><div class="art-head"><strong>Business growth overview</strong><span class="pill">YOUR NEXT STEP</span></div><div class="chart"><svg viewBox="0 0 360 130" preserveAspectRatio="none" aria-label="Illustrative upward business growth chart"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4b8bff" stop-opacity=".28"/><stop offset="1" stop-color="#4b8bff" stop-opacity="0"/></linearGradient></defs><path d="M0 112 C35 105 42 88 78 93 S125 74 158 82 S210 48 242 60 S300 20 360 12 L360 130 L0 130Z" fill="url(#area)"/><path d="M0 112 C35 105 42 88 78 93 S125 74 158 82 S210 48 242 60 S300 20 360 12" fill="none" stroke="#3478ed" stroke-width="4" stroke-linecap="round"/></svg></div><div class="stats"><div class="stat"><b>01</b><small>Plan clearly</small></div><div class="stat"><b>02</b><small>Find customers</small></div><div class="stat"><b>03</b><small>Improve steadily</small></div></div></div><div class="float-note">Small steps. <span>Real progress.</span></div></div></div></section>
 
-    // Restore the page if the visitor returns with the browser Back button.
-    window.addEventListener("pageshow", function () {
-      transitionScreen.classList.remove("active");
-      transitionScreen.setAttribute("aria-hidden", "true");
-      transitioning = false;
-    });
-  </script>
+<div class="trust"><div class="container"><span>STARTUP BASICS</span><span>MARKETING</span><span>E-COMMERCE</span><span>MANAGEMENT</span><span>FINANCE</span></div></div>
+<section class="section" id="topics"><div class="container"><div class="section-head"><span class="eyebrow">Explore the essentials</span><h2>Build your business knowledge</h2><p>Understand the important parts of running a business, one useful topic at a time.</p></div><div class="grid3"><div class="topic"><div class="topic-icon">✦</div><h3>Start a business</h3><p>Learn how to test an idea, understand customers and plan the first steps of a small business.</p></div><div class="topic"><div class="topic-icon">◎</div><h3>Marketing & branding</h3><p>Explore positioning, content, customer relationships and practical ways to promote a business.</p></div><div class="topic"><div class="topic-icon">▣</div><h3>Online business</h3><p>Understand online stores, product pages, customer service and the basics of selling online.</p></div><div class="topic"><div class="topic-icon">↗</div><h3>Business growth</h3><p>Learn to set measurable goals, improve operations and grow at a pace your business can support.</p></div><div class="topic"><div class="topic-icon">◷</div><h3>Management</h3><p>Build better routines for planning work, serving customers and making thoughtful decisions.</p></div><div class="topic"><div class="topic-icon">＄</div><h3>Money basics</h3><p>Get familiar with budgets, cash flow, pricing and the difference between revenue and profit.</p></div></div></div></section>
+<section class="section soft" id="articles"><div class="container"><div class="section-head"><span class="eyebrow">Featured learning</span><h2>Guides for your next business move</h2><p>Start with these practical introductions, then use the detailed notes below to put the ideas into action.</p></div><div class="article-grid"><a class="article" href="#guide-business"><div class="article-visual">🧭</div><div class="article-body"><span class="category">STARTUP BASICS</span><h3>How to turn a business idea into a simple plan</h3><p>A clear first framework for checking an idea, understanding buyers and planning a small test.</p><span class="read">Read the guide →</span></div></a><a class="article" href="#guide-marketing"><div class="article-visual">📣</div><div class="article-body"><span class="category">MARKETING</span><h3>Marketing basics for a small business</h3><p>Learn how to identify the right audience and communicate a useful reason to choose you.</p><span class="read">Read the guide →</span></div></a><a class="article" href="#guide-finance"><div class="article-visual">📊</div><div class="article-body"><span class="category">FINANCE</span><h3>Revenue, profit and cash flow explained</h3><p>Three important money concepts every new business owner should understand.</p><span class="read">Read the guide →</span></div></a></div></div></section>
+<section class="section"><div class="container guide"><div class="section-head"><span class="eyebrow">Learn and take action</span><h2>Practical business library</h2><p>Introductory educational material. Adapt each idea to your market, customers and local rules.</p></div>
+<article id="guide-business"><span class="category">STARTUP BASICS · 5 MIN READ</span><h3>How to turn a business idea into a simple plan</h3><p>A business idea becomes more useful when you can explain who it helps, what problem it solves and why someone would pay for the solution. You do not need a complicated document to begin. A short plan can help you test the important assumptions before spending a lot of money.</p><h4>1. Describe the customer and the problem</h4><p>Be specific about the people you want to serve. “Everyone” is rarely a useful target audience. Consider a customer group, the situation they face and what they currently do to solve it. Talk to potential customers and listen for repeated frustrations rather than asking only whether they like your idea.</p><h4>2. Explain your offer</h4><p>Write one or two sentences describing what you sell and the result it aims to provide. List the main features, but focus on the benefit to the customer. Compare your offer with existing alternatives and identify what makes your approach different, more convenient or more suitable for a particular group.</p><h4>3. Estimate the basic numbers</h4><p>List the costs required to start and operate: materials, tools, website, delivery, payment fees, marketing and other overhead. Estimate a realistic selling price and the number of sales you might need to cover costs. Treat early estimates as assumptions to test, not promises.</p><h4>4. Run a small test</h4><p>Before building a large operation, test demand with a limited product range, a sample service, a small batch or conversations with prospective buyers. Decide in advance what evidence would encourage you to continue, change the offer or stop. Track enquiries, purchases, repeat interest and customer feedback.</p><div class="callout"><strong>Try this:</strong> Write down your target customer, the problem, your offer, the estimated price and one low-cost way to test demand this month.</div><p>A useful business plan is a working document. Review it as you learn from customers and actual costs. If you need funding, licenses or professional advice, check the requirements that apply in your country and industry.</p></article>
+<article id="guide-marketing"><span class="category">MARKETING · 5 MIN READ</span><h3>Marketing basics for a small business</h3><p>Marketing is the process of understanding customers and communicating why an offer may be valuable to them. It is not simply posting frequently or paying for advertisements. Good marketing begins with a clear audience, a relevant message and a way to learn whether your efforts are working.</p><h4>Choose a focused audience</h4><p>Describe the people most likely to need your product or service. Consider their needs, location, budget, buying habits and the questions they ask before purchasing. A focused audience helps you choose useful channels and avoid spending time trying to reach people who are unlikely to be interested.</p><h4>Create a clear message</h4><p>Explain what you offer, who it is for and what problem it helps solve. Use plain language and specific details. Avoid unsupported claims such as “the best” or guaranteed results. Show customers what they can expect, what is included and how they can ask questions.</p><h4>Choose channels you can maintain</h4><p>A local service business may benefit from a complete business profile, referrals and helpful local information. A visual product may suit image-led social platforms. A business with detailed expertise may publish guides, demonstrations or email updates. Start with one or two channels and publish consistently rather than opening accounts everywhere.</p><h4>Measure meaningful results</h4><p>Track enquiries, qualified leads, sales, repeat purchases and customer feedback. Reach and likes can help you understand visibility, but they do not always show whether marketing is creating business value. Compare results with the time and money spent, then improve one part of the process at a time.</p><div class="callout"><strong>Try this:</strong> Write a one-sentence description of your offer and ask three potential customers whether it clearly explains what you do and who you help.</div><p>Marketing is a learning process. Keep your message honest, respect customer privacy and make it easy for people to understand prices, terms and next steps.</p></article>
+<article id="guide-finance"><span class="category">FINANCE · 5 MIN READ</span><h3>Revenue, profit and cash flow explained</h3><p>Business owners need to understand more than the amount of money coming in. Revenue, profit and cash flow describe different parts of a business's finances. Confusing them can lead to poor pricing, missed bills or decisions based on money that is not actually available.</p><h4>Revenue is money earned from sales</h4><p>Revenue is the total value of goods or services sold during a period, before subtracting expenses. For example, if a shop sells 40 items for $15 each, its sales revenue is $600 before costs, refunds, taxes or other adjustments.</p><h4>Profit is what remains after expenses</h4><p>Profit is calculated by subtracting relevant expenses from revenue. Expenses may include the cost of products, rent, wages, utilities, delivery, platform fees and marketing. A business can have high revenue but low or negative profit if its costs are too high.</p><h4>Cash flow tracks money moving in and out</h4><p>Cash flow focuses on when money is received and when payments are made. A business may record a sale today but receive payment later, while suppliers or staff may need to be paid sooner. This timing difference can create a cash shortage even when the business appears profitable on paper.</p><h4>Build a simple routine</h4><p>Record sales and expenses regularly, separate business and personal transactions, review unpaid invoices and plan for upcoming bills. Prepare a basic cash forecast that lists expected receipts and payments by week or month. Keep records of the assumptions behind your estimates and update them when circumstances change.</p><div class="callout"><strong>Try this:</strong> Make a monthly list of expected sales, fixed costs, variable costs and payment due dates. Review it at least once a month.</div><p>Tax, accounting and reporting rules vary by location and business type. Use these concepts as a starting point and consult a qualified local accountant for decisions that affect your obligations.</p></article>
+</div></section>
+<section class="section soft" id="about"><div class="container about-grid"><div class="about-box"><span>THE ECOREE APPROACH</span><strong>Clear information.<br>Thoughtful decisions.<br>Steady progress.</strong><span>Business learning for curious builders.</span></div><div class="about-copy"><span class="eyebrow">About Ecoree</span><h2>Helping make business ideas easier to understand.</h2><p>Ecoree is an independent educational website focused on practical business topics for beginners, entrepreneurs and small-business owners. Our aim is to explain useful concepts in clear language so readers can ask better questions, plan carefully and make informed decisions.</p><p>Our guides are general educational information. They are not a substitute for legal, tax, accounting or investment advice. Always check local requirements and seek qualified professional guidance when needed.</p></div></div></section>
+<section class="section contact" id="contact"><div class="container contact-inner"><div><h2>Have a question or suggestion?</h2><p>We welcome feedback, corrections and ideas for future business guides.</p></div><span class="btn secondary">Contact details coming soon</span></div></section>
+</main>
+<footer class="footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="#home"><span class="brandmark">E</span> ecoree</a><p>Practical, beginner-friendly business knowledge for people who want to build, improve and grow with care.</p></div><div><h4>Explore</h4><a href="#topics">Business topics</a><a href="#articles">Featured guides</a><a href="#about">About Ecoree</a><a href="#contact">Contact</a></div><div><h4>Our websites</h4><a href="https://live-ecoree.pantheonsite.io/">Ecoree website</a><a href="https://syed-global-trader.odoo.com/">Syed Global Trader</a><a href="#privacy">Privacy information</a></div></div><div class="copyright"><span>© <span id="year"></span> Ecoree. All rights reserved.</span><span>Educational content only · Not professional financial or legal advice</span></div><div class="policy" id="privacy"><p><strong>Privacy information:</strong> This starter page does not currently use an account system or collect form submissions. If you add analytics, advertising services such as Google AdSense, cookies, embedded media or contact forms, update this notice to explain what data is collected, why it is used, and how visitors can manage their choices. Add a complete privacy policy that reflects the services actually enabled on your site before applying to advertising programs.</p></div></div></footer>
+<script>
+const menuBtn=document.getElementById('menuBtn');const navlinks=document.getElementById('navlinks');menuBtn.addEventListener('click',()=>{const open=navlinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'×':'☰'});navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navlinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();
+</script>
 </body>
 </html>
